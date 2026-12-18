@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak zip
+        run: unzip -q -o "$(ls *.zip | sort -V | tail -n 1)"
+
+      - name: Masukkan MP3
+        run: |
+          mkdir -p ZyroToolsApp/app/src/main/res/raw
+          if [ -f adzan.mp3 ]; then cp adzan.mp3 ZyroToolsApp/app/src/main/res/raw/adzan.mp3; fi
+          if [ -f home_music.mp3 ]; then cp home_music.mp3 ZyroToolsApp/app/src/main/res/raw/home_music.mp3; fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
+
+      - name: Build APK
+        working-directory: ZyroToolsApp
+        run: |
+          gradle assembleDebug --stacktrace
+          cp app/
